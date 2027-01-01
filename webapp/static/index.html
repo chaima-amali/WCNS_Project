@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMC Signal Lab | ENSIA WCNS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a href="#main-workbench" class="skip-link visually-hidden">Skip to signal workbench</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 12h3l2.5-6 3.5 12 3-9 2.5 5 2-2H22"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>AMC Signal Lab</h1>
+        <p class="brand-sub">ENSIA · WCNS · RadioML RML2016.10a Live Inference</p>
+      </div>
+    </div>
+
+    <div class="topbar-meta" id="loaded-models-pills" aria-label="Loaded models status"></div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-secondary" id="open-batch-btn">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Batch Audit &amp; Benchmarks</span>
+      </button>
+      <button type="button" class="btn btn-icon" id="theme-toggle" aria-label="Switch to light mode" aria-pressed="false">
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+        </svg>
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-workbench" class="workbench" tabindex="-1">
+    <!-- LEFT RAIL: Signal Source & Channel Simulator -->
+    <aside class="panel control-panel" aria-label="Signal input controls">
+      <div class="panel-header">
+        <h2>Signal Input</h2>
+        <span class="mono-tag" id="test-split-count">33,000 test frames</span>
+      </div>
+
+      <div class="tablist" role="tablist" aria-label="Signal source mode">
+        <button type="button" role="tab" id="tab-test" aria-selected="true" aria-controls="panel-test" class="tab-btn">Test Split</button>
+        <button type="button" role="tab" id="tab-sim" aria-selected="false" aria-controls="panel-sim" tabindex="-1" class="tab-btn">RF Sim</button>
+        <button type="button" role="tab" id="tab-upload" aria-selected="false" aria-controls="panel-upload" tabindex="-1" class="tab-btn">Upload</button>
+      </div>
+
+      <!-- TAB 1: Held-out Test Split -->
+      <section id="panel-test" role="tabpanel" aria-labelledby="tab-test" class="tab-panel">
+        <div class="field">
+          <label for="test-mod-select">True Modulation</label>
+          <select id="test-mod-select" class="input-select"></select>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="test-snr-slider">SNR Level</label>
+            <output for="test-snr-slider" id="test-snr-value" class="mono-val">+18 dB</output>
+          </div>
+          <input type="range" id="test-snr-slider" min="-20" max="18" step="2" value="18" class="range-slider">
+          <div class="range-scale" aria-hidden="true"><span>−20 dB</span><span>0 dB</span><span>+18 dB</span></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary flex-1" id="sample-targeted-btn">Sample Frame</button>
+          <button type="button" class="btn btn-secondary" id="sample-random-btn">Random</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="spotlight-block">
+          <h3>Case Spotlights</h3>
+          <p class="hint">Load real held-out frames that highlight physical limits and model differences.</p>
+          <div class="spotlight-list" id="spotlight-buttons"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Synthetic RF Simulator -->
+      <section id="panel-sim" role="tabpanel" aria-labelledby="tab-sim" class="tab-panel" hidden>
+        <div class="field">
+          <label for="sim-mod-select">Synthetic Modulation</label>
+          <select id="sim-mod-select" class="input-select"></select>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="sim-snr-slider">AWGN SNR</label>
+            <output for="sim-snr-slider" id="sim-snr-value" class="mono-val">+10 dB</output>
+          </div>
+          <input type="range" id="sim-snr-slider" min="-20" max="24" step="1" value="10" class="range-slider">
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="sim-phase-slider">Phase Offset</label>
+            <output for="sim-phase-slider" id="sim-phase-value" class="mono-val">0°</output>
+          </div>
+          <input type="range" id="sim-phase-slider" min="0" max="360" step="5" value="0" class="range-slider">
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="sim-cfo-slider">Carrier Freq Offset (CFO)</label>
+            <output for="sim-cfo-slider" id="sim-cfo-value" class="mono-val">0.000</output>
+          </div>
+          <input type="range" id="sim-cfo-slider" min="-0.05" max="0.05" step="0.002" value="0" class="range-slider">
+        </div>
+
+        <button type="button" class="btn btn-primary full-width" id="sim-generate-btn">Regenerate Noise &amp; Symbols</button>
+      </section>
+
+      <!-- TAB 3: Custom Upload / Paste -->
+      <section id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" class="tab-panel" hidden>
+        <div class="field">
+          <label for="upload-true-mod">Optional True Label</label>
+          <select id="upload-true-mod" class="input-select">
+            <option value="">Unknown (blind test)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="upload-file-input">Upload I/Q File (<code>.npy</code>, <code>.json</code>, <code>.csv</code> — shape <code>2×128</code>)</label>
+          <input type="file" id="upload-file-input" accept=".npy,.json,.csv,.txt" class="file-input">
+        </div>
+
+        <div class="field">
+          <label for="upload-json-text">Or paste JSON <code>{"iq": [[...128...], [...128...]]}</code></label>
+          <textarea id="upload-json-text" rows="4" class="input-textarea" placeholder='{"iq": [[...], [...]]}'></textarea>
+        </div>
+
+        <button type="button" class="btn btn-primary full-width" id="upload-classify-btn">Classify Custom Frame</button>
+        <p class="error-inline" id="upload-error" role="alert" hidden></p>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- Frame Telemetry -->
+      <section class="telemetry" aria-label="Active frame telemetry">
+        <h3>Frame Telemetry</h3>
+        <dl class="kv-grid">
+          <div class="kv-item"><dt>Source</dt><dd id="meta-source">—</dd></div>
+          <div class="kv-item"><dt>Frame ID</dt><dd id="meta-id" class="mono">—</dd></div>
+          <div class="kv-item"><dt>True Class</dt><dd id="meta-true" class="mono">—</dd></div>
+          <div class="kv-item"><dt>SNR</dt><dd id="meta-snr" class="mono">—</dd></div>
+          <div class="kv-item"><dt>Envelope CV</dt><dd id="meta-cv" class="mono">—</dd></div>
+          <div class="kv-item"><dt>PAPR</dt><dd id="meta-papr" class="mono">—</dd></div>
+        </dl>
+      </section>
+    </aside>
+
+    <!-- CENTER STAGE: Multi-Domain Signal Inspector (Task 2) -->
+    <section class="panel scope-panel" aria-label="Multi-domain signal visualizations">
+      <div class="panel-header">
+        <div class="scope-title-group">
+          <h2>Multi-Domain Signal Inspector</h2>
+          <span class="scope-readout mono" id="hover-readout">Hover waveform for sample values</span>
+        </div>
+        <div class="scope-toggles">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggle-envelope" checked>
+            <span>Envelope |z|</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="scope-grid">
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <span class="chart-title">Time-Domain Baseband (N = 128 samples, L2-normalized)</span>
+            <div class="legend-inline">
+              <span class="leg-item"><i class="swatch swatch-i" aria-hidden="true"></i>In-Phase (I)</span>
+              <span class="leg-item"><i class="swatch swatch-q" aria-hidden="true"></i>Quadrature (Q)</span>
+              <span class="leg-item"><i class="swatch swatch-env" aria-hidden="true"></i>Envelope |z|</span>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-wrap-wide">
+            <canvas id="canvas-time" aria-label="Time-domain I and Q waveform"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="chart-title">I/Q Constellation Plane</span>
+            <span class="mono-sub">RMS circle</span>
+          </div>
+          <div class="canvas-wrap canvas-wrap-sub">
+            <canvas id="canvas-constellation" aria-label="I/Q constellation scatter plot"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="chart-title">128-pt Hann FFT Spectrum</span>
+            <span class="mono-sub">dB vs. norm. freq</span>
+          </div>
+          <div class="canvas-wrap canvas-wrap-sub">
+            <canvas id="canvas-fft" aria-label="Magnitude frequency spectrum"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT RAIL: Live Model Inference & Comparison -->
+    <aside class="panel inference-panel" aria-label="Model predictions and comparison">
+      <div class="panel-header">
+        <h2>Model Inference</h2>
+        <div class="view-switch" role="group" aria-label="Model display mode">
+          <button type="button" class="seg-btn active" id="mode-compare-btn" aria-pressed="true">Compare All</button>
+          <button type="button" class="seg-btn" id="mode-single-btn" aria-pressed="false">Single</button>
+        </div>
+      </div>
+
+      <div class="field" id="single-model-picker" hidden>
+        <label for="active-model-select">Active Model</label>
+        <select id="active-model-select" class="input-select"></select>
+      </div>
+
+      <div id="live-status" class="visually-hidden" aria-live="polite"></div>
+      <div id="predictions-container" class="predictions-list"></div>
+    </aside>
+  </main>
+
+  <!-- NATIVE MODAL DIALOG: Batch Stress-Test & Full Team Benchmarks -->
+  <dialog id="batch-dialog" class="modal-dialog" aria-labelledby="batch-dialog-title">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <h2 id="batch-dialog-title">Live Batch Audit &amp; Project Benchmarks</h2>
+          <p class="hint">Run a live batch of held-out test frames across loaded models or inspect the full 6-model Task 5 table.</p>
+        </div>
+        <button type="button" class="btn btn-icon" id="close-batch-btn" aria-label="Close dialog">✕</button>
+      </header>
+
+      <div class="dialog-controls">
+        <div class="field inline-field">
+          <label for="batch-snr-select">SNR Subset</label>
+          <select id="batch-snr-select" class="input-select">
+            <option value="all">All SNRs (−20 to +18 dB)</option>
+          </select>
+        </div>
+        <div class="field inline-field">
+          <label for="batch-size-select">Sample Size</label>
+          <select id="batch-size-select" class="input-select">
+            <option value="220" selected>220 frames</option>
+            <option value="440">440 frames</option>
+            <option value="880">880 frames</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" id="run-batch-btn">Run Live Batch</button>
+      </div>
+
+      <div id="batch-results" class="batch-results"></div>
+
+      <div class="divider"></div>
+      <section aria-label="Recorded Task 5 project benchmarks">
+        <h3>Task 5 Unified Benchmark (33,000 Test Frames)</h3>
+        <div class="table-scroll">
+          <table class="data-table" id="benchmark-table">
+            <caption>All six models evaluated on the shared SEED = 42 RML2016.10a test split</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Params</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Macro F1</th>
+                <th scope="col">Latency</th>
+                <th scope="col">Source</th>
+              </tr>
+            </thead>
+            <tbody id="benchmark-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
