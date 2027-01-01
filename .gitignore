@@ -1,4 +1,11 @@
 data/
+dataset/
 figures/
 __pycache__/
 .ipynb_checkpoints/
+.venv/
+.DS_Store
+*.hdf5
+*.weights.h5
+*.zip
+stft_outputs/
