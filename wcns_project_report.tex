@@ -1,0 +1,742 @@
+\documentclass[10pt,twocolumn]{article}
+
+% ---------- Page Geometry & Typography ----------
+\usepackage[a4paper, margin=1.3cm, top=1.38cm, bottom=1.38cm, columnsep=0.48cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Math, Tables, Figures & Formatting ----------
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{placeins}
+\usepackage[colorlinks=true, linkcolor=NavyBlue, citecolor=TealAccent, urlcolor=TealAccent]{hyperref}
+
+% ---------- Spacing & Float Tuning ----------
+\setlength{\textfloatsep}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\floatsep}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\dblfloatsep}{5pt plus 1.5pt minus 1.5pt}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\raggedbottom
+
+% ---------- Project Color Palette (matches notebook styling) ----------
+\definecolor{NavyBlue}{HTML}{0B1F3A}
+\definecolor{TealAccent}{HTML}{0E8A9B}
+\definecolor{OrangeAccent}{HTML}{F28C28}
+\definecolor{MutedGray}{HTML}{555E6B}
+\definecolor{LightTint}{HTML}{F4F7FA}
+
+% ---------- Section Heading Styling ----------
+\titleformat{\section}
+  {\large\bfseries\color{NavyBlue}}
+  {\thesection.}{0.5em}{}[\nopagebreak\vspace{-0.4em}\color{TealAccent}\rule{\columnwidth}{0.8pt}]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{TealAccent}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+% ---------- Captions & Lists ----------
+\captionsetup{font=footnotesize, labelfont={bf, color=NavyBlue}, skip=3pt}
+\setlist[itemize]{leftmargin=1.05em, itemsep=1.5pt, topsep=2pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.25em, itemsep=1.5pt, topsep=2pt, parsep=0pt}
+
+% ---------- Header / Footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\color{MutedGray}ENSIA $\cdot$ Wireless Communication Networks and Systems (2026--2027)}
+\fancyhead[R]{\footnotesize\color{MutedGray}Automatic Modulation Classification}
+\fancyfoot[C]{\footnotesize\color{MutedGray}\thepage}
+
+% ---------- Title & Author Block ----------
+\title{
+  \vspace{-1.1cm}
+  {\footnotesize\textsc{\color{TealAccent}ENSIA $\cdot$ The National School of Artificial Intelligence $\cdot$ Intelligent Systems Engineering Dept.}}\\[2pt]
+  {\footnotesize\color{MutedGray}4th Year, Semester 1 $\cdot$ Wireless Communication Networks and Systems $\cdot$ Academic Year 2026--2027}\\[6pt]
+  \textbf{\Large\color{NavyBlue}Automatic Modulation Classification Using Deep Learning:\\
+  Dataset Audit, Multi-Domain Signal Analysis, Advanced Architectures, and Comparative Evaluation on RML2016.10a}
+  \vspace{-0.2cm}
+}
+
+\author{
+  \normalsize
+  \textbf{Ameddah Mohamed} \quad $\cdot$ \quad
+  \textbf{Lassel Asma} \quad $\cdot$ \quad
+  \textbf{Zaibak Douaa} \\[2pt]
+  \normalsize
+  \textbf{Chergui Mohamed Bahae Eddine} \quad $\cdot$ \quad
+  \textbf{Chaima Amali}
+}
+\date{}
+
+\begin{document}
+\emergencystretch=1.6em
+
+% ---------- Full-Width Title & Abstract ----------
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \vspace{-0.45cm}
+    \begin{center}
+      \fcolorbox{TealAccent}{LightTint}{%
+        \begin{minipage}{0.96\textwidth}
+          \vspace{5pt}
+          \textbf{\color{NavyBlue}Abstract---}
+          Automatic Modulation Classification (AMC) identifies the modulation format of a received wireless signal without prior transmitter signaling, forming a core building block for cognitive radio, dynamic spectrum access, and interference monitoring in modern 5G and emerging 6G networks. This technical report presents the complete end-to-end study across Tasks~1--5 on the benchmark \textbf{RadioML RML2016.10a} dataset ($220{,}000$ complex baseband I/Q frames spanning $11$ modulation schemes across $20$ SNR levels from $-20$ to $+18\,\text{dB}$).
+          In \textbf{Task~1}, we verify bit-for-bit integrity of the $640{,}919{,}653$-byte archive, confirm its $(2, 128)$ layout and perfect balance ($1{,}000$ frames per pair), and establish SNR-invariant mean frame power ($\approx 10^{-4}$).
+          In \textbf{Task~2}, multi-domain physical analysis across time, I/Q constellation, and $128$-point Hann-windowed FFT domains explains why constant-envelope schemes separate cleanly above $0\,\text{dB}$, why spectral shape alone cannot separate linear digital schemes (cosine similarity $\ge 0.99$), and why all modulations converge toward the Rayleigh noise floor ($\text{CV}\approx 0.523$) at $-10\,\text{dB}$.
+          In \textbf{Task~3}, we build a strictly leakage-free stratified $70/15/15$ pipeline with per-frame $L_2$ normalization and benchmark \textbf{VT-CNN2} ($2{,}830{,}427$ parameters; $54.53\%\text{--}54.67\%$ overall test accuracy, $95.5\%$ weights in \texttt{fc1}).
+          In \textbf{Task~4}, we evaluate advanced temporal, spectral, residual, and self-attention architectures: \textbf{STFT 2D-CNN + PSO} ($55.24\%$), \textbf{CNN--BiLSTM} ($58.01\%$), \textbf{ResScale} ($58.93\%$), and our \textbf{Residual Conv-Transformer} ($551{,}051$ parameters), which sets the best overall performance at \textbf{$61.19\%$ test accuracy} ($63.47\%$ macro-F1, $91.05\%$ at $\ge 0\,\text{dB}$, $91.33\%$ at $+18\,\text{dB}$), reducing $+18\,\text{dB}$ \texttt{QAM64}$\to$\texttt{QAM16} confusion from $86.7\%$ to $6.7\%$ and \texttt{QPSK}$\to$\texttt{8PSK} to $0.0\%$.
+          In \textbf{Task~5}, unified SNR-regime benchmarking, complexity trade-off analysis, and \textbf{t-SNE} latent-space projections confirm a $5.9\times$ high-SNR Silhouette gain ($0.629$ vs.\ $0.107$ for VT-CNN2), clarifying the remaining $128$-sample silence limit on \texttt{WBFM}/\texttt{AM-DSB}.
+          \vspace{5pt}
+        \end{minipage}%
+      }
+    \end{center}
+    \vspace{0.35cm}
+  \end{@twocolumnfalse}
+]
+
+% =====================================================================
+\section{Introduction and Project Methodology}
+\label{sec:intro}
+
+Modern 5G and prospective 6G wireless receivers operate in congested, heterogeneous radio-frequency (RF) environments where blind signal recognition is vital for dynamic spectrum access, adaptive link management, and interference mitigation. Classical AMC approaches---likelihood-ratio tests or hand-crafted higher-order cumulants---degrade severely under unknown channel phase, multipath fading, local-oscillator (LO) drift, and sample-rate offsets. Deep learning offers an end-to-end alternative capable of learning discriminative spatiotemporal representations directly from raw complex baseband in-phase and quadrature ($I/Q$) samples.
+
+Rather than pursuing accuracy numbers in isolation, our project emphasizes methodological rigor, physical interpretability, and zero-leakage reproducibility across five planned stages:
+\begin{enumerate}
+  \item \textbf{Task 1 --- Dataset Exploration:} Locate, cryptographically verify, and audit the exact organization, balance, and power properties of \textbf{RML2016.10a}~\cite{oshea2016}.
+  \item \textbf{Task 2 --- Signal Visualization \& Physics:} Connect signal-processing theory to empirical $I/Q$, time, envelope, instantaneous-frequency, and spectral signatures across SNR regimes.
+  \item \textbf{Task 3 --- Leakage-Free Pipeline \& Baseline:} Implement stratified $(m,\text{SNR})$ splitting, per-frame normalization, and an end-to-end evaluation of the reference \textbf{VT-CNN2} baseline~\cite{oshea2016cnn}.
+  \item \textbf{Task 4 --- Advanced Architectures:} Design and benchmark deeper recurrent (\textbf{CNN--BiLSTM}), multi-scale residual (\textbf{ResScale}), spectrogram (\textbf{STFT 2D-CNN + PSO}), and self-attention (\textbf{Residual Conv-Transformer}) architectures on the exact Task~3 split.
+  \item \textbf{Task 5 --- Unified Evaluation \& Synthesis:} Compare all models across SNR regimes, analyze accuracy--complexity trade-offs, visualize penultimate latent spaces via \textbf{t-SNE}, and synthesize physical/ML conclusions.
+\end{enumerate}
+
+\subsection{Experimental Environment and Reproducibility}
+All analyses and training runs in \texttt{wcns\_project\_colab\_\-task3.ipynb} were executed under a single global random seed (\texttt{SEED = 42}) applied simultaneously to Python's \texttt{random}, \texttt{numpy}, and \texttt{tf.keras.utils.set\_random\_seed}. Table~\ref{tab:env} records the exact software and hardware configuration.
+
+\begin{table}[t]
+  \centering
+  \caption{Verified software and hardware execution environment.}
+  \label{tab:env}
+  \footnotesize
+  \begin{tabularx}{\columnwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Component} & \textbf{Version} & \textbf{Role in Pipeline} \\
+    \midrule
+    Python & \texttt{3.13.16} & Interpreter (\texttt{Linux 6.6.159+}) \\
+    \texttt{numpy} & \texttt{2.4.6} & Tensor arrays, I/Q norms, CV \\
+    \texttt{scipy} & \texttt{1.16.3} & Hann window, FFT, STFT utilities \\
+    \texttt{pandas} & \texttt{2.2.3} & Metadata and metric tables \\
+    \texttt{matplotlib} & \texttt{3.10.0} & Multi-panel signal figures \\
+    \texttt{seaborn} & \texttt{0.13.2} & Heatmaps, confusion matrices \\
+    \texttt{scikit-learn} & \texttt{1.6.1} & Stratified split, F1/confusion \\
+    \texttt{tensorflow} & \texttt{2.21.0} & Keras model training \& inference \\
+    Accelerator & \texttt{GPU:0} & \texttt{/physical\_device:GPU:0} (1 device) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Task 1: Dataset Exploration and Verification}
+\label{sec:task1}
+
+\subsection{Provenance and Cryptographic Integrity}
+The dataset used throughout this study is \textbf{RadioML RML2016.10a}~\cite{oshea2016}, released by DeepSig Inc.\ (T.~J. O'Shea and N.~West) under the CC BY-NC-SA~4.0 license and first presented at the 6th GNU Radio Conference (2016). Frames are synthetically generated in GNU Radio with realistic wireless channel impairments: additive white Gaussian noise (AWGN), multipath fading, LO frequency/phase drift, and sample-rate offset.
+
+To guarantee data provenance, the local file \texttt{data/RML2016.10a\_dict.pkl} was verified against the official byte count and SHA-256 digest:
+\begin{itemize}
+  \item \textbf{Exact Size:} $640{,}919{,}653$ bytes ($611.23\,\text{MB}$).
+  \item \textbf{SHA-256 Digest:} \texttt{b29ccc25...3096e8c} (verified bit-for-bit).
+  \item \textbf{Serialization Format:} Python~2 pickle (protocol~0), requiring \texttt{pickle.load(f, encoding="latin1")}; deserialized in $2.6\,\text{s}$.
+\end{itemize}
+
+\subsection{Tensor Organization and Class Inventory}
+Deserializing the archive yields a Python \texttt{dict} containing $220$ keys indexed by \texttt{(modulation: str, SNR: int)}. Each value is a \texttt{float32} \texttt{ndarray} of shape $(1000, 2, 128)$. Flattening across all keys produces:
+\begin{itemize}
+  \item \textbf{Signal Tensor \texttt{X}:} Shape $(220{,}000, 2, 128)$, \texttt{float32} ($225.3\,\text{MB}$ in RAM). Row~$0$ stores $I[n]$ and row~$1$ stores $Q[n]$ over $N=128$ complex samples. Global value bounds are $[-0.1549,\, 0.1642]$ with zero \texttt{NaN} or \texttt{Inf} entries.
+  \item \textbf{Label Vector \texttt{y}:} Shape $(220{,}000,)$, \texttt{int64} class IDs $0\text{--}10$ ordered alphabetically via \texttt{label2id} (saved to \texttt{models/label\_mapping.json}).
+  \item \textbf{SNR Vector \texttt{snr}:} Shape $(220{,}000,)$, \texttt{int64} spanning $20$ levels from $-20\,\text{dB}$ to $+18\,\text{dB}$ in $2\,\text{dB}$ steps.
+\end{itemize}
+
+Table~\ref{tab:dataset_specs} summarizes the complete dataset specifications, and Table~\ref{tab:mod_classes} details all $11$ modulation classes alongside their per-class amplitude statistics computed across all $20{,}000$ frames per class. Notably, every modulation shares an identical mean amplitude $\mathbb{E}[|s|] = 0.0078$ and mean power $0.0001$, while peak $|s|$ differs sharply between constant-envelope/analog schemes ($\approx 0.0306\text{--}0.0319$) and pulse-shaped linear digital schemes ($\approx 0.1175\text{--}0.1686$).
+
+\begin{table}[t]
+  \centering
+  \caption{Summary specifications of RadioML RML2016.10a.}
+  \label{tab:dataset_specs}
+  \footnotesize
+  \begin{tabularx}{\columnwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Property} & \textbf{Verified Specification} \\
+    \midrule
+    Source / License & DeepSig Inc.\ (GNU Radio) / CC BY-NC-SA 4.0 \\
+    File \& Size & \texttt{RML2016.10a\_dict.pkl}, $640{,}919{,}653\,\text{B}$ ($611.23\,\text{MB}$) \\
+    Dict Keys & $220$ keys ($11$ modulations $\times$ $20$ SNR levels) \\
+    Frames / Key & $1{,}000$ frames; shape $(1000, 2, 128)$, \texttt{float32} \\
+    Total Frames & $220{,}000$ ($20{,}000$/class; $11{,}000$/SNR) \\
+    Digital (8) & \texttt{8PSK, BPSK, CPFSK, GFSK, PAM4, QAM16, QAM64, QPSK} \\
+    Analog (3) & \texttt{AM-DSB, AM-SSB, WBFM} \\
+    SNR Grid & $-20$ to $+18\,\text{dB}$, step $2\,\text{dB}$ ($0.01\times$ to $63.1\times$ power) \\
+    Data Quality & Range $[-0.1549, 0.1642]$; zero \texttt{NaN}/\texttt{Inf}; imbalance $=1.00$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{The $11$ modulation classes (alphabetical \texttt{label2id}) and aggregate I/Q statistics across all SNRs ($20{,}000$ frames each; mean $|s|=0.0078$ and mean power $=0.0001$ for all classes).}
+  \label{tab:mod_classes}
+  \scriptsize
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{@{}c l l l r r r@{}}
+    \toprule
+    \textbf{ID} & \textbf{Class} & \textbf{Family} & \textbf{Type} & \textbf{std(I)} & \textbf{std(Q)} & \textbf{Peak $|s|$} \\
+    \midrule
+    0  & \texttt{8PSK}   & PSK & Digital & $0.0060$ & $0.0060$ & $0.1553$ \\
+    1  & \texttt{AM-DSB} & AM  & Analog  & $0.0052$ & $0.0055$ & $0.0309$ \\
+    2  & \texttt{AM-SSB} & AM  & Analog  & $0.0062$ & $0.0063$ & $0.0317$ \\
+    3  & \texttt{BPSK}   & PSK & Digital & $0.0057$ & $0.0064$ & $0.1642$ \\
+    4  & \texttt{CPFSK}  & FSK & Digital & $0.0059$ & $0.0059$ & $0.0307$ \\
+    5  & \texttt{GFSK}   & FSK & Digital & $0.0059$ & $0.0059$ & $0.0319$ \\
+    6  & \texttt{PAM4}   & PAM & Digital & $0.0053$ & $0.0072$ & $0.1512$ \\
+    7  & \texttt{QAM16}  & QAM & Digital & $0.0061$ & $0.0061$ & $0.1686$ \\
+    8  & \texttt{QAM64}  & QAM & Digital & $0.0061$ & $0.0061$ & $0.1566$ \\
+    9  & \texttt{QPSK}   & PSK & Digital & $0.0060$ & $0.0060$ & $0.1175$ \\
+    10 & \texttt{WBFM}   & FM  & Analog  & $0.0053$ & $0.0056$ & $0.0306$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/task1_class_snr_distribution.png}
+    \caption{Class/SNR balance ($20{,}000$/class, $11{,}000$/SNR, $1{,}000$/cell, imbalance $=1.00$).}
+    \label{fig:task1_balance}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/task1_quick_look_18dB.png}
+    \caption{Raw frame~$0$ at $+18\,\text{dB}$ (\texttt{BPSK} burst $\text{CV}=2.19$; flat \texttt{AM-DSB}/\texttt{WBFM}).}
+    \label{fig:task1_quicklook}
+  \end{subfigure}
+  \caption{RML2016.10a balance audit (a) and initial raw time-domain inspection at $\text{SNR}=+18\,\text{dB}$ (b).}
+  \label{fig:task1_bal_quick}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task1_power_vs_snr.png}
+  \caption{Frame power $P=\text{mean}(I^2+Q^2)$ vs.\ SNR: per-modulation means (left) and boxplots (right), remaining $\approx 0.0001$ across all SNRs.}
+  \label{fig:task1_power}
+\end{figure}
+
+\subsection{Class Balance, Power Scaling, and First Visual Check}
+Fig.~\ref{fig:task1_balance} confirms that RML2016.10a is perfectly balanced across classes, SNRs, and $(m,\text{SNR})$ pairs (imbalance ratio $=1.00$). Furthermore, Fig.~\ref{fig:task1_power} examines mean frame power $P = \frac{1}{128}\sum_{n=0}^{127}(I[n]^2 + Q[n]^2)$ across the $20$ SNR levels:
+\begin{itemize}
+  \item Mean power stays tightly clustered near $6.1\times 10^{-5}$ to $8.2\times 10^{-5}$ ($\approx 0.0001$ rounded) from $-20\,\text{dB}$ to $+18\,\text{dB}$.
+  \item Frame-to-frame power CV ($\text{std}/\text{mean}$) rises monotonically from $0.0290$ at $-20\,\text{dB}$ (noise-dominated uniform power) to $0.2025$ at $+18\,\text{dB}$ (modulation envelope fluctuations and bursty outliers).
+\end{itemize}
+This verifies that frames are already scaled to nearly constant power, so downstream classifiers cannot cheat by inferring SNR from total frame energy.
+
+Fig.~\ref{fig:task1_quicklook} shows raw frame~$0$ waveforms for all $11$ modulations at $+18\,\text{dB}$. Two critical observations emerge immediately: (i)~\texttt{BPSK} frame~$0$ exhibits an atypical quiescent prefix followed by a burst ($\text{CV}=2.19$ vs.\ median $0.38$), motivating median-CV representative sampling in Task~2; and (ii)~\texttt{AM-DSB} and \texttt{WBFM} frame~$0$ show nearly flat DC levels corresponding to silent intervals in the underlying speech audio.
+
+\subsection{Answers to Task 1 Conceptual Questions}
+\begin{enumerate}
+  \item \textbf{Information in $I$ and $Q$:} A real passband signal around carrier $f_c$,
+  \begin{equation}
+    x(t) = I(t)\cos(2\pi f_c t) - Q(t)\sin(2\pi f_c t),
+  \end{equation}
+  corresponds to the complex baseband envelope $s(t) = I(t) + jQ(t)$. Here $I(t)$ is the in-phase cosine component and $Q(t)$ is the $90^\circ$-shifted quadrature sine component. Together they encode instantaneous amplitude $|s(t)|=\sqrt{I^2+Q^2}$, phase $\varphi(t)=\operatorname{atan2}(Q,I)$, and instantaneous frequency $\frac{1}{2\pi}\dot{\varphi}(t)$---all degrees of freedom used by AM, PAM, PSK, QAM, FSK, and FM.
+  \item \textbf{Why Complex Baseband Aids AMC:} Preserving both amplitude and phase prevents ambiguities inherent to real-only signals or magnitude spectra (e.g., \texttt{BPSK} vs.\ \texttt{QPSK}), removes the carrier $f_c$ for compact $128$-sample representation, and allows neural networks to learn discriminative features directly without hand-crafted cumulants.
+  \item \textbf{Physical Meaning of SNR:} $\mathrm{SNR_{dB}} = 10\log_{10}(P_{\mathrm{signal}}/P_{\mathrm{noise}})$. Equal power occurs at $0\,\text{dB}$ ($1.0\times$); at $-20\,\text{dB}$ noise is $100\times$ stronger ($0.01\times$), whereas at $+18\,\text{dB}$ signal power is $63.1\times$ stronger.
+  \item \textbf{Rationale for Multi-SNR Datasets:} Real channels experience varying path loss, fading, and interference. A $20$-level SNR grid ($-20\text{ to }+18\,\text{dB}$) enables noise-robust training, standard accuracy-vs-SNR benchmarking, identification of breakdown thresholds, and fair architectural comparison at every noise level.
+\end{enumerate}
+
+% =====================================================================
+\section{Task 2: Multi-Domain Signal Visualization and Analysis}
+\label{sec:task2}
+
+\subsection{Experimental Design and Representative Sampling}
+To connect wireless communication theory to classifier behavior, we analyzed $8$ representative modulations across $4$ key SNR levels ($\text{VIS\_SNRS} = [-10, 0, +10, +18]\,\text{dB}$), summarized in Table~\ref{tab:task2_sel}. Crucially:
+\begin{itemize}
+  \item \textbf{Median-CV Frame Selection:} Single-frame plots display the frame whose envelope variability $\text{CV} = \sigma_{|s|}/\mu_{|s|}$ equals the median of all $1{,}000$ frames in that $(m,\text{SNR})$ cell, preventing misleading burst outliers.
+  \item \textbf{200-Frame Averaging:} Constellation density maps and averaged spectra aggregate the same $N_{\text{avg}}=200$ randomly sampled frames ($25{,}600$ points/panel, seed $42$).
+  \item \textbf{Display-Only Unit Power Scaling:} Because raw frame power is $\approx 7\times 10^{-5}$, constellation and FFT plots scale each complex frame to unit mean power ($\frac{1}{N}\sum |s[n]|^2 = 1$) strictly for visualization; no classifier is trained in Task~2.
+\end{itemize}
+
+\begin{table}[t]
+  \centering
+  \caption{Selected $8$ representative modulations for Task~2 multi-domain analysis at $\text{SNR} \in \{-10, 0, +10, +18\}\,\text{dB}$.}
+  \label{tab:task2_sel}
+  \footnotesize
+  \begin{tabularx}{\columnwidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Mod.} & \textbf{Family} & \textbf{Type} & \textbf{Selection Rationale} \\
+    \midrule
+    \texttt{BPSK}   & PSK & Digital & 2 phase states; simplest PSK \\
+    \texttt{QPSK}   & PSK & Digital & 4 phase states; standard quadrature \\
+    \texttt{8PSK}   & PSK & Digital & 8 phase states; dense PSK boundary \\
+    \texttt{QAM16}  & QAM & Digital & Amplitude + phase ($16$ points) \\
+    \texttt{QAM64}  & QAM & Digital & Dense $64$-state amplitude + phase \\
+    \texttt{PAM4}   & PAM & Digital & 4 real amplitude levels \\
+    \texttt{GFSK}   & FSK & Digital & Frequency modulation, constant $|s|$ \\
+    \texttt{AM-DSB} & AM  & Analog  & Analog double-sideband AM \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[t]{0.495\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/task2_time_BPSK.png}
+    \caption{\texttt{BPSK}: smooth pulse-shaped oscillations dissolving into noise.}
+    \label{fig:task2_time_bpsk}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.495\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/task2_time_QAM16.png}
+    \caption{\texttt{QAM16}: multi-level amplitude variations obscured below $0\,\text{dB}$.}
+    \label{fig:task2_time_qam16}
+  \end{subfigure}
+  \vspace{3pt}
+  \begin{subfigure}[t]{0.495\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/task2_time_GFSK.png}
+    \caption{\texttt{GFSK}: smooth constant-envelope quadrature sinusoids.}
+    \label{fig:task2_time_gfsk}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.495\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/task2_envelope_freq_18dB.png}
+    \caption{Envelope $|s[n]|$ and instantaneous frequency at $+18\,\text{dB}$.}
+    \label{fig:task2_env_freq}
+  \end{subfigure}
+  \caption{Time-domain $I/Q$ waveforms across $\{-10,0,+10,+18\}\,\text{dB}$ (a--c) and $+18\,\text{dB}$ envelope/instantaneous-frequency dynamics (d).}
+  \label{fig:task2_time_all}
+\end{figure*}
+
+\subsection{Time-Domain, Envelope, and Frequency Dynamics}
+Figs.~\ref{fig:task2_time_bpsk}--\ref{fig:task2_time_gfsk} compare the time-domain $I[n]$, $Q[n]$, and overlaid $I/Q$ traces for \texttt{BPSK}, \texttt{QAM16}, and \texttt{GFSK} across $\{-10, 0, +10, +18\}\,\text{dB}$ on shared vertical axes. At $+18$ and $+10\,\text{dB}$, smooth pulse-shaped trajectories dominate; at $0\,\text{dB}$ noise perturbations match signal amplitude; and at $-10\,\text{dB}$ high-frequency AWGN completely masks symbol transitions.
+
+To expose modulation physics cleanly at $+18\,\text{dB}$, Fig.~\ref{fig:task2_env_freq} plots the instantaneous envelope $|s[n]|$ and instantaneous frequency $\frac{1}{2\pi}\Delta\arg s[n]$ across all $8$ modulations:
+\begin{itemize}
+  \item \textbf{Real-Valued Linear Schemes (\texttt{BPSK}, \texttt{PAM4}):} Phase reversals pass through the origin, producing deep envelope dips toward zero coupled with sharp instantaneous-frequency impulses.
+  \item \textbf{Multi-Level Complex Schemes (\texttt{QPSK}, \texttt{8PSK}, \texttt{QAM16}, \texttt{QAM64}):} Continuous pulse-shaped trajectories yield strong envelope modulation with varying peak-to-average excursions.
+  \item \textbf{Constant-Envelope Schemes (\texttt{GFSK}, \texttt{AM-DSB}):} $|s[n]|$ fluctuates minimally ($\approx 0.0076\text{--}0.0083$ for \texttt{GFSK}, $\approx 0.0077\text{--}0.0080$ for \texttt{AM-DSB}), while \texttt{GFSK} uniquely reveals clean two-level frequency keying ($\pm 0.015\,\text{cycles/sample}$).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/task2_constellation_frame.png}
+    \caption{Single median-CV frame ($128$ samples, colored by sample $n$).}
+    \label{fig:task2_const_frame}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/task2_constellation_density.png}
+    \caption{200-frame I/Q density ($25{,}600$ points/panel, PowerNorm($0.5$)).}
+    \label{fig:task2_const_density}
+  \end{subfigure}
+  \caption{I/Q constellation trajectories (a) and 200-frame density maps (b), showing clean geometry at $+10/+18\,\text{dB}$ collapsing into isotropic clouds at $-10\,\text{dB}$.}
+  \label{fig:task2_consts}
+\end{figure*}
+
+\subsection{I/Q Constellation Trajectories and Density Maps}
+Fig.~\ref{fig:task2_const_frame} (single median-CV frame) and Fig.~\ref{fig:task2_const_density} ($200$-frame $64\times 64$ density histograms) demonstrate why naive textbook constellation templates fail on real RF captures:
+\begin{itemize}
+  \item Even at $+18\,\text{dB}$, oversampling and pulse shaping trace continuous paths between symbols, while unknown channel phase rotates linear \texttt{BPSK}/\texttt{PAM4} axes randomly from frame to frame.
+  \item Averaging $200$ frames exposes the underlying geometry: \texttt{GFSK} forms a sharp unit circle, \texttt{QPSK} reveals four quadrant lobes, \texttt{8PSK} forms a thick ring, \texttt{QAM16} shows a square-like central grid, and \texttt{QAM64} blurs into a filled disc with a bright center.
+  \item At $-10\,\text{dB}$, noise power is $10\times$ signal power ($\sigma_w \approx 3.16\sigma_s$), turning all eight panels into virtually indistinguishable circular Gaussian clouds.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[t]{0.495\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/task2_fft_averaged.png}
+    \caption{200-frame power-averaged $128$-pt Hann FFT spectra across four SNRs.}
+    \label{fig:task2_fft_avg}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.495\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/task2_fft_compare.png}
+    \caption{Overlaid averaged spectra at $+18\,\text{dB}$ (left) and $-10\,\text{dB}$ (right).}
+    \label{fig:task2_fft_cmp}
+  \end{subfigure}
+  \caption{Frequency-domain comparison: individual SNR evolution (a) and overlaid spectra confirming shared $\pm 0.08\,\text{cycles/sample}$ passbands for linear digital schemes (b).}
+  \label{fig:task2_ffts}
+\end{figure*}
+
+\subsection{Frequency-Domain Analysis}
+For each unit-power complex frame $s[n]=I[n]+jQ[n]$, we compute the $128$-point Hann-windowed FFT (no zero-padding, centered via \texttt{fftshift} over $[-0.5, 0.5)$ cycles/sample):
+\begin{equation}
+  S[k] = \frac{1}{\sum_{n=0}^{127} w[n]} \sum_{n=0}^{127} w[n]\,s[n]\,e^{-j2\pi kn/128}.
+\end{equation}
+Figs.~\ref{fig:task2_fft_avg} and~\ref{fig:task2_fft_cmp} reveal two decisive spectral findings:
+\begin{itemize}
+  \item \textbf{Shared Passband \& Noise Floor:} All six linear digital schemes occupy $\approx \pm 0.08\,\text{cycles/sample}$ (confirming oversampling) with nearly identical pulse-shaping roll-offs. Their out-of-band floor saturates around $-40\,\text{dB}$ between $+10$ and $+18\,\text{dB}$, whereas \texttt{GFSK} and \texttt{AM-DSB} drop from $\approx -44\,\text{dB}$ ($+10\,\text{dB}$) down to $\approx -60\,\text{dB}$ ($+18\,\text{dB}$).
+  \item \textbf{Fundamental Limit of Spectral Features:} At $-10\,\text{dB}$, the elevated noise floor ($\approx -20\,\text{dB}$) submerges spectral sidelobes; even at $+18\,\text{dB}$, the spectrum only separates \texttt{AM-DSB} (sharp carrier peak) and \texttt{GFSK} (narrower FSK lobe) from the linear digital cluster, proving that modulation order resides in I/Q amplitude/phase distribution.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/task2_similarity.png}
+  \caption{Pairwise cosine similarity heatmaps across $8$ modulations using $64\times 64$ I/Q density (top) and linear averaged spectrum (bottom) at $\text{SNR} \in \{-10, 0, +18\}\,\text{dB}$ ($1.00 = \text{indistinguishable}$).}
+  \label{fig:task2_sim}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task2_envelope_cv_vs_snr.png}
+  \caption{Mean envelope variability $\text{CV}=\sigma_{|s|}/\mu_{|s|}$ across all $20$ SNRs, converging to the Rayleigh noise value $\sqrt{4/\pi-1}\approx 0.523$ below $-10\,\text{dB}$.}
+  \label{fig:task2_cv}
+\end{figure}
+
+\subsection{Quantitative Separability Metrics and Task 2 Answers}
+To substantiate visual findings, we computed (1)~cosine similarity over flattened I/Q density maps and linear averaged spectra (Fig.~\ref{fig:task2_sim}, Table~\ref{tab:task2_sim}), and (2)~mean envelope coefficient of variation $\text{CV} = \sigma_{|s|}/\mu_{|s|}$ across all $20$ SNRs (Fig.~\ref{fig:task2_cv}, Table~\ref{tab:task2_cv}).
+
+\begin{table}[t]
+  \centering
+  \caption{Most similar distinct modulation pairs and mean off-diagonal cosine similarity.}
+  \label{tab:task2_sim}
+  \footnotesize
+  \begin{tabularx}{\columnwidth}{@{}l r >{\raggedright\arraybackslash}X c c@{}}
+    \toprule
+    \textbf{Feature} & \textbf{SNR} & \textbf{Closest Pair} & \textbf{Cos.} & \textbf{Mean} \\
+    \midrule
+    I/Q density & $-10\,\text{dB}$ & \texttt{8PSK / QAM16}  & $0.951$ & $0.945$ \\
+    I/Q density & $0\,\text{dB}$   & \texttt{QAM16 / QAM64} & $0.942$ & $0.817$ \\
+    I/Q density & $+18\,\text{dB}$ & \texttt{QAM16 / QAM64} & $0.936$ & $0.524$ \\
+    \midrule
+    Avg.\ spec.\ & $-10\,\text{dB}$ & \texttt{QPSK / 8PSK}   & $0.995$ & $0.890$ \\
+    Avg.\ spec.\ & $0\,\text{dB}$   & \texttt{BPSK / QPSK}   & $0.998$ & $0.773$ \\
+    Avg.\ spec.\ & $+18\,\text{dB}$ & \texttt{QPSK / QAM64}  & $0.999$ & $0.770$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Mean envelope $\text{CV}=\sigma_{|s|}/\mu_{|s|}$ at the four visualization SNRs (pure Rayleigh noise theoretical limit $= 0.523$).}
+  \label{tab:task2_cv}
+  \footnotesize
+  \begin{tabular}{@{}l r r r r@{}}
+    \toprule
+    \textbf{Modulation} & \textbf{$-10\,\text{dB}$} & \textbf{$0\,\text{dB}$} & \textbf{$+10\,\text{dB}$} & \textbf{$+18\,\text{dB}$} \\
+    \midrule
+    \texttt{BPSK}   & $0.529$ & $0.442$ & $0.385$ & $0.387$ \\
+    \texttt{QPSK}   & $0.527$ & $0.401$ & $0.286$ & $0.287$ \\
+    \texttt{8PSK}   & $0.529$ & $0.407$ & $0.279$ & $0.282$ \\
+    \texttt{QAM16}  & $0.518$ & $0.406$ & $0.401$ & $0.406$ \\
+    \texttt{QAM64}  & $0.491$ & $0.414$ & $0.418$ & $0.419$ \\
+    \texttt{PAM4}   & $0.528$ & $0.558$ & $0.574$ & $0.578$ \\
+    \texttt{GFSK}   & $0.527$ & $0.353$ & $0.054$ & $0.035$ \\
+    \texttt{AM-DSB} & $0.525$ & $0.338$ & $0.040$ & $0.010$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+These measurements directly answer the four Task~2 research questions:
+\begin{enumerate}
+  \item \textbf{Why constellations disperse at low SNR:} Received samples follow $s_{\text{rx}}[n] = s[n] + w[n]$ with noise variance $\sigma^2 = P_s / 10^{\mathrm{SNR_{dB}}/10}$. At $+18\,\text{dB}$ noise amplitude is $\approx 1/8$ of signal amplitude; at $-10\,\text{dB}$ noise radius is $\approx 3\times$ signal radius, burying constellation points inside a Rayleigh-envelope Gaussian cloud ($\text{CV}\to \sqrt{4/\pi - 1} \approx 0.523$).
+  \item \textbf{Easiest vs.\ hardest visual classes:} \texttt{GFSK} (clean ring, $\text{CV}=0.035$, two-level frequency) and \texttt{AM-DSB} (near-point DC carrier, $\text{CV}=0.010$) are easiest, followed by real-axis \texttt{BPSK}/\texttt{PAM4}. Hardest are \texttt{QAM16}/\texttt{QAM64} (density cosine $0.936$ even at $+18\,\text{dB}$) and \texttt{QPSK}/\texttt{8PSK} ($0.90$ at $+18\,\text{dB}$).
+  \item \textbf{Low-SNR constellation similarity:} Yes---at $-10\,\text{dB}$ every pair achieves I/Q-density cosine similarity $0.93\text{--}0.95$ (including PSK vs.\ \texttt{AM-DSB}) and $\text{CV}\in[0.491, 0.529]$.
+  \item \textbf{Complementarity of time and frequency domains:} Time domain reveals symbol transitions, amplitude levels, constant envelopes, and FSK frequency steps; frequency domain isolates occupied bandwidth ($\pm 0.08$), pulse-shaping shape, and noise floor, while confirming why raw $I/Q$ input is mandatory to separate linear digital orders ($\text{spectral cos}\ge 0.99$).
+\end{enumerate}
+
+\textbf{Limitations:} Single-frame plots depend on frame selection (mitigated via median-CV frames and $200$-frame averages); cosine similarities are descriptive rather than Bayes error bounds; and dataset SNR labels are taken as ground truth.
+
+% =====================================================================
+\section{Task 3: Leakage-Free Pipeline and VT-CNN2 Baseline}
+\label{sec:task3}
+
+\subsection{Stratified Splitting and Per-Frame Normalization}
+To guarantee strict methodological hygiene with zero train-validation-test leakage:
+\begin{itemize}
+  \item \textbf{Stratified $70/15/15$ Split:} Using composite stratification key \texttt{y*100 + (snr + 20)} (\texttt{random\_state = 42}), the $220{,}000$ frames are partitioned into \textbf{Train} ($154{,}000$ frames, $70\%$), \textbf{Validation} ($33{,}000$ frames, $15\%$), and held-out \textbf{Test} ($33{,}000$ frames, $15\%$). Every $(m,\text{SNR})$ cell has exact $700/150/150$ counts across the three splits.
+  \item \textbf{Per-Frame $L_2$ Energy Normalization:} Because raw RML2016.10a power is $\sim 10^{-4}$, each frame $x \in \mathbb{R}^{2\times 128}$ is normalized independently:
+  \begin{equation}
+    \hat{x} = \frac{x}{\max(\|x\|_2,\, 10^{-8})}, \qquad \|x\|_2 = \sqrt{\sum_{c=0}^{1}\sum_{n=0}^{127} x_{c,n}^2},
+  \end{equation}
+  and reshaped to $(N, 2, 128, 1)$. No dataset-wide statistics cross split boundaries; post-normalization training-set verification gives mean $-0.0029$ and std $0.0624$.
+\end{itemize}
+
+\subsection{VT-CNN2 Architecture and Training Protocol}
+We implemented the reference \textbf{VT-CNN2} convolutional architecture~\cite{oshea2016cnn} (Table~\ref{tab:vtcnn2_arch}). Pooling is omitted so fine temporal phase variations along the $128$-sample axis are preserved until the final dense projection.
+
+\begin{table}[t]
+  \centering
+  \caption{VT-CNN2 baseline architecture ($2{,}830{,}427$ trainable parameters; $10.80\,\text{MB}$). Note that \texttt{Dense(256)} accounts for $95.5\%$ of all weights.}
+  \label{tab:vtcnn2_arch}
+  \footnotesize
+  \begin{tabularx}{\columnwidth}{@{}X l r@{}}
+    \toprule
+    \textbf{Layer (Type)} & \textbf{Output Shape} & \textbf{Params} \\
+    \midrule
+    \texttt{InputLayer} & $(2, 128, 1)$ & $0$ \\
+    \texttt{ZeroPadding2D((0,2))} & $(2, 132, 1)$ & $0$ \\
+    \texttt{Conv2D(256, (1,3), ReLU, glorot)} & $(2, 130, 256)$ & $1{,}024$ \\
+    \texttt{Dropout(0.6)} & $(2, 130, 256)$ & $0$ \\
+    \texttt{ZeroPadding2D((0,2))} & $(2, 134, 256)$ & $0$ \\
+    \texttt{Conv2D(80, (2,3), ReLU, glorot)} & $(1, 132, 80)$ & $122{,}960$ \\
+    \texttt{Dropout(0.6)} & $(1, 132, 80)$ & $0$ \\
+    \texttt{Flatten} & $(10{,}560)$ & $0$ \\
+    \texttt{Dense(256, ReLU, he\_normal)} & $(256)$ & $2{,}703{,}616$ \\
+    \texttt{Dropout(0.6)} & $(256)$ & $0$ \\
+    \texttt{Dense(11, softmax)} & $(11)$ & $2{,}827$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task3_training_curves.png}
+  \caption{VT-CNN2 training and validation loss (left) and accuracy (right) over $61$ epochs. Early stopping triggered at Epoch~$61$ (\texttt{patience=10}), restoring best validation weights from Epoch~$51$ (\texttt{val\_loss} $= 1.1933$, \texttt{val\_accuracy} $= 54.76\%$).}
+  \label{fig:task3_train}
+\end{figure}
+
+Training used \texttt{Adam} ($\text{lr}=10^{-3}$), sparse categorical cross-entropy loss, \texttt{batch\_size = 1024}, \texttt{max\_epochs = 100}, and \texttt{EarlyStopping} monitoring \texttt{val\_loss} (\texttt{patience=10}, best-weight restoration). As shown in Fig.~\ref{fig:task3_train}, validation loss reached its minimum at Epoch~$51$ ($1.1933$, \texttt{val\_accuracy} $= 54.76\%$) without overfitting, halting training at Epoch~$61$ after $815.6\,\text{s}$.
+
+\subsection{Held-Out Test-Set Performance}
+The restored model was evaluated once on the $33{,}000$-frame held-out test set, achieving an inference latency of $1.33\,\text{s}$ total ($0.0402\,\text{ms/frame}$). Table~\ref{tab:task3_report} reports overall, macro, and per-class scores; Figs.~\ref{fig:task3_acc_snr}--\ref{fig:task3_perclass} visualize every diagnostic dimension across SNRs and classes.
+
+\begin{table}[t]
+  \centering
+  \caption{VT-CNN2 held-out test classification report ($33{,}000$ frames; $3{,}000$ support per class).}
+  \label{tab:task3_report}
+  \scriptsize
+  \setlength{\tabcolsep}{2.3pt}
+  \begin{tabular}{@{}l r r r | l r r r@{}}
+    \toprule
+    \textbf{Class} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{Class} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} \\
+    \midrule
+    \texttt{8PSK}   & $0.546$ & $0.532$ & $0.539$ & \texttt{PAM4}   & $0.930$ & $0.659$ & $0.772$ \\
+    \texttt{AM-DSB} & $0.560$ & $0.692$ & $0.619$ & \texttt{QAM16}  & $0.432$ & $0.438$ & $0.435$ \\
+    \texttt{AM-SSB} & $0.263$ & $0.932$ & $0.410$ & \texttt{QAM64}  & $0.507$ & $0.303$ & $0.379$ \\
+    \texttt{BPSK}   & $0.864$ & $0.597$ & $0.706$ & \texttt{QPSK}   & $0.780$ & $0.417$ & $0.544$ \\
+    \texttt{CPFSK}  & $0.919$ & $0.598$ & $0.724$ & \texttt{WBFM}   & $0.718$ & $0.202$ & $0.316$ \\
+    \texttt{GFSK}   & $0.822$ & $0.627$ & $0.712$ & \textbf{Macro} & \textbf{0.667} & \textbf{0.545} & \textbf{0.560} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textbf{Overall Acc.: 54.53\%}} & \multicolumn{4}{r@{}}{\textbf{Macro F1: 55.96\%}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task3_accuracy_vs_snr.png}
+  \caption{VT-CNN2 test accuracy vs.\ SNR compared to the $9.1\%$ ($1/11$) random-guessing floor, rising from $20.9\%$ at $-10\,\text{dB}$ to $77.5\%$ at $0\,\text{dB}$ and plateauing at $80.5\text{--}82.1\%$ across $+10\text{ to }+18\,\text{dB}$.}
+  \label{fig:task3_acc_snr}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.64\textwidth]{figures/task3_confusion_matrices.png}
+  \caption{Normalized confusion matrices (\%) at four representative SNRs: $-10\,\text{dB}$ ($20.9\%$), $0\,\text{dB}$ ($77.5\%$), $+10\,\text{dB}$ ($80.5\%$), and $+18\,\text{dB}$ ($82.1\%$). Note the \texttt{AM-SSB} attraction at $-10\,\text{dB}$ and remaining \texttt{QAM16}$\leftrightarrow$\texttt{QAM64}, \texttt{WBFM}$\to$\texttt{AM-DSB}, and \texttt{QPSK}$\to$\texttt{8PSK} confusions at high SNR.}
+  \label{fig:task3_cm_4}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figures/task3_per_mod_accuracy_vs_snr.png}
+  \caption{Per-modulation test accuracy (\%) across all $20$ SNRs. At $+18\,\text{dB}$, eight classes reach $81\text{--}100\%$ (\texttt{CPFSK} $100\%$, \texttt{AM-DSB} $100\%$, \texttt{BPSK} $98\%$, \texttt{PAM4} $98\%$, \texttt{GFSK} $97\%$, \texttt{8PSK} $96\%$, \texttt{AM-SSB} $93\%$, \texttt{QPSK} $81\%$), whereas \texttt{QAM16} ($69\%$), \texttt{QAM64} ($39\%$), and \texttt{WBFM} ($32\%$) lag due to pairwise confusions.}
+  \label{fig:task3_permod}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figures/task3_f1_and_params.png}
+  \caption{Per-class test F1-score across all SNRs (left, ordered by F1) and VT-CNN2 parameter share by layer (right), highlighting the $95.5\%$ ($2{,}703{,}616$ weights) concentration in \texttt{fc1}.}
+  \label{fig:task3_perclass}
+\end{figure*}
+
+\subsection{Diagnostic Interpretation and Baseline Limitations}
+Evaluating the Task~3 diagnostic figures reveals a clear picture connecting signal physics to neural-network behavior:
+\begin{enumerate}
+  \item \textbf{Low-SNR Noise Floor ($\le -10\,\text{dB}$):} Between $-20$ and $-16\,\text{dB}$, accuracy sits at the $\approx 9.1\%$ ($1/11$) random-guessing floor (Fig.~\ref{fig:task3_acc_snr}); at $-10\,\text{dB}$, accuracy is $20.9\%$ with $75\text{--}88\%$ of several modulations collapsing into \texttt{AM-SSB} (Fig.~\ref{fig:task3_cm_4}), explaining \texttt{AM-SSB}'s high recall ($0.932$) but low precision ($0.263$). This mirrors Task~2's finding that noise destroys constellation geometry ($\text{CV}\approx 0.523$, I/Q density cosine similarity $0.945$).
+  \item \textbf{Transition and High-SNR Plateau ($\ge 0\,\text{dB}$):} Overall accuracy jumps to $77.5\%$ at $0\,\text{dB}$, $80.5\%$ at $+10\,\text{dB}$, and $82.1\%$ at $+18\,\text{dB}$ (Figs.~\ref{fig:task3_acc_snr}--\ref{fig:task3_cm_4}). At $+18\,\text{dB}$, eight of the eleven classes score $81\text{--}100\%$ (\texttt{CPFSK} $100\%$, \texttt{AM-DSB} $100\%$, \texttt{BPSK} $98\%$, \texttt{PAM4} $98\%$, \texttt{GFSK} $97\%$, \texttt{8PSK} $96\%$, \texttt{AM-SSB} $93\%$, \texttt{QPSK} $81\%$; Fig.~\ref{fig:task3_permod}), while overall F1 spans $77.2\%$ (\texttt{PAM4}) down to $31.6\%$ (\texttt{WBFM}; Table~\ref{tab:task3_report}, Fig.~\ref{fig:task3_perclass}).
+  \item \textbf{Steady Convergence without Overfitting:} Under \texttt{Dropout(0.6)}, \texttt{batch\_size = 1024}, and \texttt{Adam(1e-3)}, validation loss tracks training loss closely and reaches its minimum ($1.1933$) at Epoch~$51$ (\texttt{val\_accuracy} $= 54.76\%$, matching the $54.53\%$ test accuracy; Fig.~\ref{fig:task3_train}).
+  \item \textbf{Dense Bottleneck \& Short Temporal Receptive Field:} \texttt{Flatten} $\to$ \texttt{Dense(256)} holds $2{,}703{,}616$ of $2{,}830{,}427$ weights ($95.5\%$, Fig.~\ref{fig:task3_perclass}), leaving a shallow convolutional front end ($123{,}984$ weights) whose two $(1,3)/(2,3)$ convolutions span only local sample transitions---struggling with long-range symbol/phase structure under fading and carrier frequency offset (including $19\%$ of \texttt{QPSK} misclassified as \texttt{8PSK} at $+18\,\text{dB}$, Task~2 density similarity $0.90$).
+  \item \textbf{Amplitude Scale Erasure \& Analog Silence:} Per-frame $L_2$ normalization discards absolute frame power useful for nested QAM rings---at $+18\,\text{dB}$, $59\%$ of \texttt{QAM64} is misclassified as \texttt{QAM16} and $27\%$ of \texttt{QAM16} as \texttt{QAM64} (Task~2 I/Q density cosine similarity $0.936$; Fig.~\ref{fig:task3_cm_4})---while $128$-sample windows during silent analog speech segments yield persistent \texttt{WBFM}$\to$\texttt{AM-DSB} confusion ($65\%$ of \texttt{WBFM} at $+18\,\text{dB}$ predicted as \texttt{AM-DSB}).
+\end{enumerate}
+
+\FloatBarrier
+% =====================================================================
+\section{Task 4: Advanced Architectures and Residual Conv-Transformer}
+\label{sec:task4}
+
+Building strictly on the same \texttt{SEED = 42} stratified $70/15/15$ split and per-frame $L_2$-normalized $(2, 128, 1)$ pipeline from Task~3, the team explored four advanced model families in \texttt{wcns\_project\_with\_stft\_2dcnn\_pso.ipynb} and \texttt{wcns\_project\_task4\_transformer\_task5.ipynb}:
+
+\subsection{Teammate Architectures (Parts D--F)}
+\begin{itemize}
+  \item \textbf{CNN--BiLSTM (CLDNN, $186{,}411$ params):} A three-layer 1D-CNN front end followed by a $64$-unit bidirectional LSTM captures sequential symbol transitions with $15\times$ fewer parameters than VT-CNN2, reaching \textbf{$58.01\%$ accuracy} and \textbf{$59.52\%$ macro-F1} at $0.0408\,\text{ms/frame}$.
+  \item \textbf{ResScale (Multi-Scale 1D ResNet, $467{,}691$ params):} Augments $(I,Q)$ with explicit amplitude and phase channels feeding multi-scale ($k\in\{3,7,11\}$) 1D convolutions, two residual bottleneck blocks, and Global Average Pooling (GAP), reaching \textbf{$58.93\%$ accuracy} and \textbf{$60.98\%$ macro-F1} ($0.0771\,\text{ms/frame}$), though validation loss began overfitting past Epoch~16--18.
+  \item \textbf{STFT 2D-CNN + PSO ($111{,}275$ params):} Converts complex I/Q frames into magnitude STFT spectrograms tuned via Particle Swarm Optimization (learning rate and batch size), achieving \textbf{$55.24\%$ accuracy} ($55.40\%$ macro-F1). A two-channel Real/Imaginary STFT ablation scored lower ($52.81\%$ accuracy, $53.71\%$ macro-F1), confirming that magnitude STFT is easier for compact 2D-CNNs to learn from.
+\end{itemize}
+
+\subsection{Residual Conv-Transformer Architecture (Self-Attention + Residual Shortcuts)}
+To address both VT-CNN2's narrow receptive field and ResScale's overfitting while capturing global frame-wide context, we designed a \textbf{Residual Conv-Transformer} ($551{,}051$ parameters; $6.862\,\text{MB}$):
+\begin{enumerate}
+  \item \textbf{Physics-Informed I/Q Layer (\texttt{IQPhysicsFeatures}):} Computes $[I, Q, |z|, \Delta\phi/\pi]$ inside the model graph, where conjugate-product phase differences $\Delta\phi[n] = \operatorname{atan2}(\operatorname{Im}(z_n z_{n-1}^*), \operatorname{Re}(z_n z_{n-1}^*))$ avoid $\pm\pi$ wrap discontinuities.
+  \item \textbf{Residual Conv1D Stem:} A \texttt{Conv1D(64, k=7)} projection and two stride-2 residual Conv1D blocks (\texttt{BatchNorm}, \texttt{GELU}, \texttt{SpatialDropout1D(0.10)}) compress $128$ raw samples into $32$ symbol-scale temporal tokens ($d_{\text{model}} = 128$).
+  \item \textbf{Pre-LN Transformer Encoder (3 Blocks):} Learnable positional embeddings feed three Pre-LN blocks combining \texttt{MultiHeadAttention} ($4$ heads, $\text{key\_dim}=32$, $\text{dropout}=0.15$) and a $256$-unit \texttt{GELU} FFN with dual residual shortcuts.
+  \item \textbf{GAP Embedding Head:} \texttt{LayerNorm} $\to$ \texttt{GlobalAveragePooling1D} $\to$ \texttt{Dense(128, GELU)} $\to$ \texttt{Dropout(0.30)} $\to$ \texttt{Dense(11, softmax)}, eliminating VT-CNN2's $2.70\text{M}$-weight dense bottleneck.
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task4_transformer_training_curves.png}
+  \caption{Residual Conv-Transformer training and validation curves (\texttt{AdamW}, $\text{lr}=10^{-3}$, weight decay $10^{-4}$, \texttt{ReduceLROnPlateau}, \texttt{batch\_size}=512, Colab T4 GPU / TF~2.22). Best \texttt{val\_loss} ($1.0733$, \texttt{val\_acc} $= 61.74\%$) occurred at Epoch~18; early stopping halted at Epoch~30 ($658.3\,\text{s}$).}
+  \label{fig:task4_train}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.66\textwidth]{figures/task4_transformer_confusion_matrices.png}
+  \caption{Residual Conv-Transformer normalized confusion matrices (\%) at $-10\,\text{dB}$ ($20.8\%$), $0\,\text{dB}$ ($87.3\%$), $+10\,\text{dB}$ ($91.2\%$), and $+18\,\text{dB}$ ($91.3\%$). At $+18\,\text{dB}$, ten of eleven classes achieve $91\text{--}100\%$, with \texttt{QAM16} at $91\%$, \texttt{QAM64} at $93\%$, and \texttt{QPSK} at $99\%$.}
+  \label{fig:task4_cm}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figures/task4_transformer_per_mod_vs_snr.png}
+  \caption{Residual Conv-Transformer per-modulation test accuracy (\%) across all $20$ SNRs. Above $0\,\text{dB}$, ten modulations cluster between $86\%$ and $100\%$, leaving only \texttt{WBFM} ($32\%$ at $+18\,\text{dB}$) limited by silent analog voice segments.}
+  \label{fig:task4_permod}
+\end{figure*}
+
+\subsection{Held-Out Test Results for Residual Conv-Transformer}
+On the $33{,}000$-frame held-out test split, the restored Epoch~18 Conv-Transformer achieves \textbf{$61.19\%$ overall accuracy}, \textbf{$63.47\%$ macro-F1}, and \textbf{$76.28\%$ macro-precision} at $0.1288\,\text{ms/frame}$ ($4.25\,\text{s}$ total). Above $0\,\text{dB}$ ($\text{SNR} \ge 0\,\text{dB}$), accuracy jumps to \textbf{$91.05\%$} (peaking at \textbf{$92.00\%$ at $+8\,\text{dB}$} and \textbf{$91.33\%$ at $+18\,\text{dB}$}; Figs.~\ref{fig:task4_cm}--\ref{fig:task4_permod}). Per-class F1 spans $0.784$ (\texttt{PAM4}), $0.748$ (\texttt{GFSK}), $0.723$ (\texttt{CPFSK}), $0.715$ (\texttt{BPSK}), $0.711$ (\texttt{QAM64}), $0.665$ (\texttt{QAM16}), $0.649$ (\texttt{QPSK}), $0.626$ (\texttt{8PSK}), $0.623$ (\texttt{AM-DSB}), $0.412$ (\texttt{AM-SSB}), and $0.324$ (\texttt{WBFM}).
+
+\FloatBarrier
+% =====================================================================
+\section{Task 5: Unified Evaluation, Latent-Space t-SNE, and Trade-Off Synthesis}
+\label{sec:task5}
+
+\subsection{All-Model Benchmark and Efficiency Frontier}
+Table~\ref{tab:task5_bench} and Fig.~\ref{fig:task5_tradeoff} consolidate all six architectures evaluated on the shared $33{,}000$-frame RML2016.10a test split (with VT-CNN2 retrained live on Colab T4 to $54.67\%$ for direct curve and embedding comparisons alongside Conv-Transformer).
+
+\begin{table}[t]
+  \centering
+  \caption{Unified Task~5 benchmark on the $33{,}000$-frame RML2016.10a test split.}
+  \label{tab:task5_bench}
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabularx}{\columnwidth}{@{}X r r r r@{}}
+    \toprule
+    \textbf{Architecture} & \textbf{Params} & \textbf{Acc.} & \textbf{F1} & \textbf{ms/fr} \\
+    \midrule
+    \textbf{Conv-Transformer} & $551{,}051$ & \textbf{61.19} & \textbf{63.47} & $0.1288$ \\
+    ResScale (1D ResNet) & $467{,}691$ & $58.93$ & $60.98$ & $0.0771$ \\
+    CNN--BiLSTM (CLDNN) & $186{,}411$ & $58.01$ & $59.52$ & \textbf{0.0408} \\
+    STFT-Mag + PSO & \textbf{111,275} & $55.24$ & $55.40$ & --- \\
+    VT-CNN2 (Live) & $2{,}830{,}427$ & $54.67$ & $55.22$ & $0.0415$ \\
+    STFT-RI 2D-CNN & $111{,}563$ & $52.81$ & $53.71$ & --- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figures/task5_complexity_tradeoff.png}
+  \caption{Unified Task~5 comparison: test accuracy and macro-F1 across all six team models (left) and accuracy vs.\ log parameter count efficiency frontier (right), showing $5\text{--}25\times$ parameter savings over VT-CNN2.}
+  \label{fig:task5_tradeoff}
+\end{figure*}
+
+\subsection{SNR-Regime Gains and Physical Confusion Resolution}
+Comparing live evaluations of \textbf{Conv-Transformer} vs.\ \textbf{VT-CNN2} across SNR regimes (Fig.~\ref{fig:task5_snr}, Table~\ref{tab:task5_regimes}) and hard ambiguity classes (Fig.~\ref{fig:task5_hardf1}) highlights where self-attention and explicit envelope/phase-difference cues help most:
+\begin{itemize}
+  \item \textbf{High-SNR \& Transition Gains:} Conv-Transformer adds $+7.13$ percentage points in the transition regime ($-8\text{ to }0\,\text{dB}$: $64.61\%$ vs.\ $57.48\%$) and $+10.19$ points in the high-SNR regime ($+2\text{ to }+18\,\text{dB}$: $91.47\%$ vs.\ $81.28\%$).
+  \item \textbf{Resolving \texttt{QAM16}/\texttt{QAM64} and \texttt{QPSK}/\texttt{8PSK}:} At $+18\,\text{dB}$, \texttt{QAM64}$\to$\texttt{QAM16} drops from $86.7\%$ (VT-CNN2) to \textbf{$6.7\%$}, \texttt{QAM16}$\to$\texttt{QAM64} drops from $11.3\%$ to \textbf{$6.0\%$}, and \texttt{QPSK}$\to$\texttt{8PSK} drops from $11.3\%$ to \textbf{$0.0\%$}. Overall \texttt{QAM64} F1 rises from $\approx 18\%$ to $71.1\%$ and \texttt{QAM16} F1 from $\approx 49\%$ to $66.5\%$ (Fig.~\ref{fig:task5_hardf1}).
+  \item \textbf{Physical Noise \& Silence Limits:} Below $-10\,\text{dB}$, both models remain near $12.4\text{--}12.9\%$ (Task~2 Rayleigh noise wall), and at $+18\,\text{dB}$ \texttt{WBFM}$\to$\texttt{AM-DSB} confusion stays near $66\text{--}68\%$ because silent audio windows carry no FM deviation within $128$ samples.
+\end{itemize}
+
+\begin{table}[t]
+  \centering
+  \caption{SNR-regime accuracy (\%) and high-SNR latent-space Silhouette scores (live evaluations).}
+  \label{tab:task5_regimes}
+  \scriptsize
+  \setlength{\tabcolsep}{2.4pt}
+  \begin{tabularx}{\columnwidth}{@{}X r r r r@{}}
+    \toprule
+    \textbf{Model} & \textbf{Low} & \textbf{Trans.} & \textbf{High} & \textbf{Sil.} \\
+    & ($\le -10$) & ($-8..0$) & ($+2..18$) & ($\ge +10$) \\
+    \midrule
+    \textbf{Conv-Transformer} & $12.92$ & \textbf{64.61} & \textbf{91.47} & \textbf{0.629} \\
+    VT-CNN2 (Baseline) & $12.42$ & $57.48$ & $81.28$ & $0.107$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task5_accuracy_vs_snr.png}
+  \caption{Live Test Accuracy vs.\ SNR comparing Residual Conv-Transformer against retrained VT-CNN2 and the $9.1\%$ random-guessing floor.}
+  \label{fig:task5_snr}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task5_hard_pairs_f1.png}
+  \caption{Test F1-score comparison on the physically ambiguous and low-SNR sink classes (\texttt{QAM16}, \texttt{QAM64}, \texttt{WBFM}, \texttt{AM-DSB}, \texttt{QPSK}, \texttt{8PSK}, \texttt{AM-SSB}).}
+  \label{fig:task5_hardf1}
+\end{figure}
+
+\subsection{Latent-Space Interpretability via t-SNE}
+Using \texttt{PCA(50)} $\to$ \texttt{TSNE} on a stratified $3{,}300$-frame test subset ($300$ frames per class), Fig.~\ref{fig:task5_tsne} compares the $128$-D penultimate embedding of Conv-Transformer against VT-CNN2's $256$-D dense layer. At high SNR ($\ge +10\,\text{dB}$), the Silhouette score jumps nearly $6\times$ from $0.107$ (VT-CNN2) to \textbf{$0.629$} (Conv-Transformer): \texttt{CPFSK}, \texttt{GFSK}, \texttt{PAM4}, \texttt{BPSK}, \texttt{8PSK}, \texttt{QPSK}, \texttt{QAM16}, and \texttt{QAM64} form compact, isolated clusters, whereas low-SNR frames ($\le -10\,\text{dB}$) coalesce into a single noise manifold shared with \texttt{AM-SSB} and silent \texttt{WBFM}/\texttt{AM-DSB} windows.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/task5_tsne_comparison.png}
+  \caption{t-SNE projections of penultimate-layer embeddings on $3{,}300$ stratified test frames, colored by modulation (top) and SNR regime (bottom). Conv-Transformer yields crisp class islands at high SNR (Silhouette $0.629$ vs.\ $0.107$).}
+  \label{fig:task5_tsne}
+\end{figure*}
+
+\FloatBarrier
+% =====================================================================
+\section{Conclusion and Engineering Recommendations}
+\label{sec:conclusion}
+
+Across Tasks~1--5 on \textbf{RadioML RML2016.10a}, we answered the project question from both signal-physics and deep-learning perspectives:
+\begin{itemize}
+  \item \textbf{Physical SNR Limits:} Regardless of architecture, classification hits the $9.1\%$ random floor below $-14\,\text{dB}$ where AWGN forces all signals toward a Rayleigh-envelope Gaussian cloud ($\text{CV}\approx 0.523$), while transition ($-8\text{ to }0\,\text{dB}$) and high-SNR ($+2\text{ to }+18\,\text{dB}$) performance depends strongly on temporal receptive field and phase/envelope representation.
+  \item \textbf{Best Accuracy vs.\ Efficiency:} Eliminating VT-CNN2's $2.70\text{M}$-weight dense bottleneck improves both generalization and efficiency: \textbf{Residual Conv-Transformer} achieves the highest accuracy (\textbf{$61.19\%$}, $91.05\%$ at $\ge 0\,\text{dB}$, Silhouette $0.629$) with $5.1\times$ fewer parameters ($551\text{K}$), while \textbf{CNN--BiLSTM} ($186\text{K}$ params, $58.01\%$, $0.0408\,\text{ms/frame}$) and \textbf{STFT-Mag 2D-CNN + PSO} ($111\text{K}$ params, $55.24\%$) offer compelling lightweight footprints for resource-constrained 5G/6G SDR receivers.
+  \item \textbf{Limitations \& Future Work:} Fixed $128$-sample windows limit separation of silent \texttt{WBFM}/\texttt{AM-DSB} segments, and systematic multi-seed ablations of teammate models (Part~B) and longer-window benchmarks (e.g., $1{,}024$-sample RML2018.01a) remain natural next steps.
+\end{itemize}
+
+% =====================================================================
+\begin{thebibliography}{9}
+\footnotesize
+\bibitem{oshea2016}
+T.~J. O'Shea and N.~West, ``Radio Machine Learning Dataset Generation with GNU Radio,'' in \emph{Proc. 6th GNU Radio Conference}, vol.~1, no.~1, 2016. Dataset: DeepSig Inc., \emph{RadioML RML2016.10a}, \url{https://www.deepsig.ai/datasets}.
+
+\bibitem{oshea2016cnn}
+T.~J. O'Shea, J.~Corgan, and T.~C. Clancy, ``Convolutional Radio Modulation Recognition Networks,'' in \emph{Engineering Applications of Neural Networks (EANN)}, Springer, 2016, pp.~213--226.
+\end{thebibliography}
+
+\end{document}
